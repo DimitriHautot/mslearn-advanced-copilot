@@ -1,6 +1,6 @@
 import json
 from os.path import dirname, abspath, join
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -25,11 +25,15 @@ def root():
     """
     return RedirectResponse(url='/docs', status_code=301)
 
-
 @app.get('/countries')
 def countries():
     return list(data.keys())
 
+@app.get('/regions/{region}')
+def cities_in_region(region: str):
+    if region not in data:
+        raise HTTPException(status_code=404, detail="Region not found")
+    return list(data[region].keys())
 
 @app.get('/countries/{country}/{city}/{month}')
 def monthly_average(country: str, city: str, month: str):
